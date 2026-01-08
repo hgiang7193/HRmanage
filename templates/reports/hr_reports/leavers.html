@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Leavers Report</h2>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span>Total Leavers: {{ leavers|length }}</span>
+                <a href="{{ url_for('reports.export_employees') }}" class="btn btn-success">Export to CSV</a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Employee Code</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Position</th>
+                            <th>Rank</th>
+                            <th>Hire Date</th>
+                            <th>Leave Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for employee in leavers %}
+                        <tr>
+                            <td>{{ employee.employee_code }}</td>
+                            <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+                            <td>{{ employee.email }}</td>
+                            <td>{{ employee.department.name if employee.department else '-' }}</td>
+                            <td>{{ employee.position.name if employee.position else '-' }}</td>
+                            <td>{{ employee.rank.name if employee.rank else '-' }}</td>
+                            <td>{{ employee.hire_date.strftime('%Y-%m-%d') if employee.hire_date else '-' }}</td>
+                            <td>{{ employee.updated_at.strftime('%Y-%m-%d') if employee.updated_at else '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center">No leavers found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

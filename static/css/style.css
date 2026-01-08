@@ -1,0 +1,139 @@
+/* Base styles for HR Management System */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.navbar-brand {
+    font-weight: bold;
+}
+
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: 60px;
+    line-height: 60px;
+    background-color: #f5f5f5;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+.btn i {
+    margin-right: 5px;
+}
+
+.form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.badge {
+    font-size: 0.75em;
+}
+
+/* Dashboard specific styles */
+.attendance-card {
+    text-align: center;
+}
+
+.attendance-card .time {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.attendance-card .status {
+    font-size: 1.2rem;
+}
+
+.progress-container {
+    margin-top: 20px;
+}
+
+.chart-container {
+    position: relative;
+    height: 250px;
+    width: 100%;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+}
+
+/* Custom badge colors */
+.badge-status {
+    padding: 0.5em 0.75em;
+    font-size: 0.8em;
+}
+
+.badge-on-time {
+    background-color: #28a745;
+}
+
+.badge-late {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+.badge-absent {
+    background-color: #dc3545;
+}
+
+.badge-leave {
+    background-color: #17a2b8;
+}
+
+/* Calendar styles for attendance */
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    margin-top: 20px;
+}
+
+.calendar-day {
+    text-align: center;
+    padding: 10px;
+    border: 1px solid #dee2e6;
+    background-color: white;
+    min-height: 80px;
+}
+
+.calendar-header {
+    font-weight: bold;
+    background-color: #f8f9fa;
+}
+
+.calendar-weekend {
+    background-color: #f8f9fa;
+}
+
+.calendar-today {
+    background-color: #e3f2fd;
+    border: 2px solid #2196f3;
+}
+
+.calendar-weekend.calendar-today {
+    background-color: #e3f2fd;
+}

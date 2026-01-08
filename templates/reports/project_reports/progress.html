@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Project Progress Report</h2>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span>Total Projects: {{ projects|length }}</span>
+                <a href="{{ url_for('reports.export_projects') }}" class="btn btn-success">Export to CSV</a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Project Code</th>
+                            <th>Project Name</th>
+                            <th>PM</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for project in projects %}
+                        <tr>
+                            <td>{{ project.code }}</td>
+                            <td>{{ project.name }}</td>
+                            <td>{{ project.project_manager.first_name if project.project_manager else '-' }}</td>
+                            <td>{{ project.start_date.strftime('%Y-%m-%d') if project.start_date else '-' }}</td>
+                            <td>{{ project.end_date.strftime('%Y-%m-%d') if project.end_date else '-' }}</td>
+                            <td>
+                                <span class="badge bg-{% if project.status == 'active' %}success{% elif project.status == 'completed' %}success{% else %}secondary{% endif %}">
+                                    {{ project.status.title() }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: {{ project.progress }}%;" 
+                                         aria-valuenow="{{ project.progress }}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                        {{ project.progress }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center">No projects found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

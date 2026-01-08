@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Role Permissions</h2>
+            
+            <div class="row">
+                {% for role in roles %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">{{ role.name.title() }}</h5>
+                            <small>{{ role.description or 'No description' }}</small>
+                        </div>
+                        <div class="card-body">
+                            {% if role.permissions %}
+                            <h6>Permissions:</h6>
+                            <pre class="bg-light p-2 rounded">{{ role.permissions }}</pre>
+                            {% else %}
+                            <p class="text-muted">No specific permissions defined.</p>
+                            {% endif %}
+                            
+                            <div class="mt-3">
+                                <a href="{{ url_for('roles.edit', id=role.id) }}" class="btn btn-sm btn-outline-primary">Edit Role</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12">
+                    <p class="text-center text-muted">No roles defined.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

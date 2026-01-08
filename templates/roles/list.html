@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Roles</h2>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="{{ url_for('roles.add') }}" class="btn btn-primary">Add Role</a>
+                <a href="{{ url_for('roles.assign_role') }}" class="btn btn-info">Assign Roles</a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Permissions</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for role in roles %}
+                        <tr>
+                            <td>{{ role.name.title() }}</td>
+                            <td>{{ role.description or '' }}</td>
+                            <td>{{ role.permissions[:50] if role.permissions else 'None' }}{% if role.permissions and role.permissions|length > 50 %}...{% endif %}</td>
+                            <td>{{ role.created_at.strftime('%Y-%m-%d') if role.created_at else '' }}</td>
+                            <td>
+                                <a href="{{ url_for('roles.edit', id=role.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                {% if role.name != 'admin' %}
+                                <a href="{{ url_for('roles.delete', id=role.id) }}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Are you sure you want to delete this role?')">Delete</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No roles found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

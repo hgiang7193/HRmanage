@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>HR Reports</h2>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Employee Reports</h5>
+                            <p class="card-text">Generate reports on employees by department, rank, or status.</p>
+                            <a href="{{ url_for('reports.hr_employees_report') }}" class="btn btn-primary">View Report</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Leavers Report</h5>
+                            <p class="card-text">List of employees who have left the company.</p>
+                            <a href="{{ url_for('reports.hr_leavers_report') }}" class="btn btn-primary">View Report</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Export Data</h5>
+                            <p class="card-text">Export employee data to Excel/CSV format.</p>
+                            <a href="{{ url_for('reports.export_employees') }}" class="btn btn-success">Export</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

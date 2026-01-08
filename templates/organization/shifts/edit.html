@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Edit Shift</h2>
+            
+            <form method="POST" action="{{ url_for('organization.edit_shift', id=shift.id) }}">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Shift Name *</label>
+                                    <input type="text" class="form-control" id="name" name="name" value="{{ shift.name }}" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="start_time" class="form-label">Start Time *</label>
+                                    <input type="time" class="form-control" id="start_time" name="start_time" 
+                                           value="{{ shift.start_time.strftime('%H:%M') if shift.start_time else '' }}" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="end_time" class="form-label">End Time *</label>
+                                    <input type="time" class="form-control" id="end_time" name="end_time" 
+                                           value="{{ shift.end_time.strftime('%H:%M') if shift.end_time else '' }}" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="description" class="form-label">Description</label>
+                                    <textarea class="form-control" id="description" name="description" rows="3">{{ shift.description }}</textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-control" id="status" name="status">
+                                        <option value="active" {% if shift.status == 'active' %}selected{% endif %}>Active</option>
+                                        <option value="inactive" {% if shift.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">Update Shift</button>
+                    <a href="{{ url_for('organization.shifts') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

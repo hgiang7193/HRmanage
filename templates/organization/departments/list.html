@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1>Organization Configuration - Departments</h1>
+            <div class="btn-toolbar mb-2 mb-md-0">
+                <div class="btn-group me-2">
+                    <a href="{{ url_for('organization.add_department') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-plus"></i> Add Department
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Department Tree View -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Tên</th>
+                                <th>Phòng ban cha</th>
+                                <th>Trưởng phòng</th>
+                                <th>Trạng thái</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dept in departments %}
+                            <tr>
+                                <td>{{ dept.code }}</td>
+                                <td>
+                                    {% for i in range(dept.level|default(0)) %}&nbsp;&nbsp;&nbsp;{% endfor %}{{ dept.name }}
+                                </td>
+                                <td>{{ dept.parent.name if dept.parent else '' }}</td>
+                                <td>{{ dept.manager.full_name if dept.manager else '' }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if dept.status == 'active' %}bg-success
+                                        {% else %}bg-secondary
+                                        {% endif %}">
+                                        {{ dept.status|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('organization.edit_department', id=dept.id) }}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{{ url_for('organization.delete_department', id=dept.id) }}" 
+                                       class="btn btn-sm btn-outline-danger" 
+                                       title="Delete"
+                                       onclick="return confirmDelete('Are you sure you want to delete this department? This cannot be undone if there are employees assigned to it.')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center">No departments found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(message) {
+    return confirm(message);
+}
+</script>
+{% endblock %}

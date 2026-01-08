@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1>Dashboard</h1>
+        <p>Welcome back, <strong>{{ current_user.full_name }}</strong>!</p>
+    </div>
+</div>
+
+<!-- User Info Card -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Your Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <p><strong>Employee Code:</strong> {{ current_user.employee_code }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Department:</strong> {{ current_user.department.name if current_user.department else 'N/A' }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Position:</strong> {{ current_user.position.name if current_user.position else 'N/A' }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Rank:</strong> {{ current_user.rank.name if current_user.rank else 'N/A' }}</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3">
+                        <p><strong>Email:</strong> {{ current_user.email }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Hire Date:</strong> {{ current_user.hire_date.strftime('%Y-%m-%d') if current_user.hire_date else 'N/A' }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Leave Days:</strong> 12 remaining</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p><strong>Manager:</strong> {{ current_user.manager.full_name if current_user.manager else 'N/A' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications -->
+{% if notifications %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Notifications</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    {% for notification in notifications %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ notification.message }}
+                        <span class="badge bg-primary rounded-pill">{{ notification.date }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Attendance Card -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4 attendance-card">
+            <div class="card-header">
+                <h5>Today's Attendance</h5>
+            </div>
+            <div class="card-body">
+                {% if today_attendance %}
+                <p class="time">{{ today_attendance.check_in.strftime('%H:%M') if today_attendance.check_in else 'Not checked in' }}</p>
+                <p class="status">
+                    <span class="badge badge-status 
+                        {% if today_attendance.status == 'on_time' %}badge-on-time
+                        {% elif today_attendance.status == 'late' %}badge-late
+                        {% elif today_attendance.status == 'absent' %}badge-absent
+                        {% elif today_attendance.status == 'leave' %}badge-leave
+                        {% endif %}">
+                        {{ today_attendance.status|title }}
+                    </span>
+                </p>
+                {% if not today_attendance.check_in %}
+                <form method="POST" action="{{ url_for('attendance.check_in') }}" style="display: inline;">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-sign-in-alt"></i> Check In
+                    </button>
+                </form>
+                {% elif today_attendance.check_in and not today_attendance.check_out %}
+                <form method="POST" action="{{ url_for('attendance.check_out') }}" style="display: inline;">
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-sign-out-alt"></i> Check Out
+                    </button>
+                </form>
+                {% endif %}
+                {% else %}
+                <p class="time">Not checked in</p>
+                <form method="POST" action="{{ url_for('attendance.check_in') }}" style="display: inline;">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-sign-in-alt"></i> Check In
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Request Status Card -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Request Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-6">
+                        <p class="h4">{{ pending_leaves }}</p>
+                        <p>Pending Leaves</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="h4">{{ pending_worklogs }}</p>
+                        <p>Pending Worklogs</p>
+                    </div>
+                </div>
+                <div class="row mt-3 text-center">
+                    <div class="col-md-6">
+                        <p class="h4">{{ active_projects }}</p>
+                        <p>Active Projects</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="h4">0</p>
+                        <p>Upcoming Tasks</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Attendance Chart -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Monthly Attendance Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if is_admin or is_hr %}
+<!-- Admin/HR Stats -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Employees</h5>
+                <p class="card-text display-4">{{ employees_count if employees_count else 0 }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body text-center">
+                <h5 class="card-title">Active Projects</h5>
+                <p class="card-text display-4">{{ active_projects_count if active_projects_count else 0 }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body text-center">
+                <h5 class="card-title">Pending Approvals</h5>
+                <p class="card-text display-4">{{ pending_approvals_count if pending_approvals_count else 0 }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body text-center">
+                <h5 class="card-title">Attendance Rate</h5>
+                <p class="card-text display-4">{{ attendance_rate if attendance_rate else 'N/A' }}%</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Attendance chart
+    const ctx = document.getElementById('attendanceChart').getContext('2d');
+    const attendanceChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['On Time', 'Late', 'Leave', 'Absent'],
+            datasets: [{
+                data: [
+                    {{ attendance_stats.on_time }},
+                    {{ attendance_stats.late }},
+                    {{ attendance_stats.leave }},
+                    {{ attendance_stats.absent }}
+                ],
+                backgroundColor: [
+                    '#28a745',  // On time - green
+                    '#ffc107',  // Late - yellow
+                    '#17a2b8',  // Leave - cyan
+                    '#dc3545'   // Absent - red
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                },
+                title: {
+                    display: true,
+                    text: 'Attendance Distribution This Month'
+                }
+            }
+        }
+    });
+});
+</script>
+
+{% endblock %}

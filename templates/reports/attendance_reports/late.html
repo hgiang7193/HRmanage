@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Late Attendance Report</h2>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span>Total Late Records: {{ late_attendances|length }}</span>
+                <a href="{{ url_for('reports.export_attendance') }}" class="btn btn-success">Export to CSV</a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Employee Code</th>
+                            <th>Employee Name</th>
+                            <th>Department</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attendance in late_attendances %}
+                        <tr>
+                            <td>{{ attendance.date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ attendance.employee.employee_code }}</td>
+                            <td>{{ attendance.employee.first_name }} {{ attendance.employee.last_name }}</td>
+                            <td>{{ attendance.employee.department.name if attendance.employee.department else '-' }}</td>
+                            <td>{{ attendance.check_in.strftime('%H:%M:%S') if attendance.check_in else '-' }}</td>
+                            <td>{{ attendance.check_out.strftime('%H:%M:%S') if attendance.check_out else '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">No late attendance records found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1>Job Listings</h1>
+            <div class="btn-toolbar mb-2 mb-md-0">
+                <div class="btn-group me-2">
+                    <a href="{{ url_for('recruitment.add_job') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-plus"></i> Add Job Listing
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Listings Table -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Department</th>
+                                <th>Description</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for position in positions %}
+                            <tr>
+                                <td>{{ position.name }}</td>
+                                <td>
+                                    {% for dept in departments %}
+                                        {# In a real system, you would have a direct relationship #}
+                                        {{ dept.name if position.department_id == dept.id }}
+                                    {% endfor %}
+                                </td>
+                                <td>{{ position.description[:100] if position.description else 'No description' }}{% if position.description and position.description|length > 100 %}...{% endif %}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if position.status == 'active' %}bg-success
+                                        {% else %}bg-secondary
+                                        {% endif %}">
+                                        {{ position.status|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('recruitment.add') }}?position={{ position.id }}" class="btn btn-sm btn-outline-primary" title="Apply">
+                                        <i class="fas fa-user-plus"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center">No job listings found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

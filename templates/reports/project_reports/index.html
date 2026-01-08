@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Project Reports</h2>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Project Progress Report</h5>
+                            <p class="card-text">Track the progress of all projects.</p>
+                            <a href="{{ url_for('reports.project_progress_report') }}" class="btn btn-primary">View Report</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Project Staffing Report</h5>
+                            <p class="card-text">View staffing allocation across projects.</p>
+                            <a href="{{ url_for('reports.project_staffing_report') }}" class="btn btn-primary">View Report</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Export Data</h5>
+                            <p class="card-text">Export project data to Excel/CSV format.</p>
+                            <a href="{{ url_for('reports.export_projects') }}" class="btn btn-success">Export</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

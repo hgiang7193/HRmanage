@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>{{ month_name }} {{ year }} Attendance Calendar</h2>
+            <a href="{{ url_for('attendance.index') }}" class="btn btn-secondary">Back to Attendance</a>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Attendance Calendar - {{ month_name }} {{ year }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered text-center">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Mon</th>
+                                    <th class="text-center">Tue</th>
+                                    <th class="text-center">Wed</th>
+                                    <th class="text-center">Thu</th>
+                                    <th class="text-center">Fri</th>
+                                    <th class="text-center">Sat</th>
+                                    <th class="text-center">Sun</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for week in month_days %}
+                                <tr>
+                                    {% for day_info in week %}
+                                    <td class="{% if day_info.date and day_info.attendance %}bg-{% if day_info.attendance.status == 'on_time' %}success{% elif day_info.attendance.status == 'late' %}warning{% elif day_info.attendance.status == 'absent' %}danger{% elif day_info.attendance.status == 'leave' %}info{% else %}light{% endif %}{% elif day_info.date %}bg-light{% else %}bg-secondary{% endif %}" 
+                                        style="padding: 10px; vertical-align: middle;">
+                                        {% if day_info.date %}
+                                        <div>
+                                            <div><strong>{{ day_info.date.day }}</strong></div>
+                                            {% if day_info.attendance %}
+                                            <div>
+                                                <small>
+                                                    {% if day_info.attendance.check_in %}
+                                                    {{ day_info.attendance.check_in.strftime('%H:%M') }}
+                                                    {% endif %}
+                                                </small>
+                                            </div>
+                                            <div>
+                                                <span class="badge bg-{% if day_info.attendance.status == 'on_time' %}success{% elif day_info.attendance.status == 'late' %}warning{% elif day_info.attendance.status == 'absent' %}danger{% elif day_info.attendance.status == 'leave' %}info{% else %}secondary{% endif %}">
+                                                    {{ day_info.attendance.status|title }}
+                                                </span>
+                                            </div>
+                                            {% else %}
+                                            <div>-</div>
+                                            <div><span class="badge bg-secondary">No Record</span></div>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Summary for {{ month_name }} {{ year }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <p class="h4 text-success">{{ attendance_stats.on_time }}</p>
+                            <p class="text-muted">On Time</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="h4 text-warning">{{ attendance_stats.late }}</p>
+                            <p class="text-muted">Late</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="h4 text-info">{{ attendance_stats.leave }}</p>
+                            <p class="text-muted">On Leave</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="h4 text-danger">{{ attendance_stats.absent }}</p>
+                            <p class="text-muted">Absent</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

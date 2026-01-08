@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Project Staffing Report</h2>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span>Total Projects: {{ projects|length }}</span>
+                <a href="{{ url_for('reports.export_projects') }}" class="btn btn-success">Export to CSV</a>
+            </div>
+            
+            {% for project in projects %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5>{{ project.code }} - {{ project.name }}</h5>
+                    <small>PM: {{ project.project_manager.first_name if project.project_manager else '-' }} | 
+                           Start: {{ project.start_date.strftime('%Y-%m-%d') if project.start_date else '-' }} | 
+                           End: {{ project.end_date.strftime('%Y-%m-%d') if project.end_date else '-' }}</small>
+                </div>
+                <div class="card-body">
+                    <h6>Assigned Staff ({{ project.assignments|length }})</h6>
+                    {% if project.assignments %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Employee Code</th>
+                                    <th>Employee Name</th>
+                                    <th>Role</th>
+                                    <th>Start Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for assignment in project.assignments %}
+                                <tr>
+                                    <td>{{ assignment.employee.employee_code }}</td>
+                                    <td>{{ assignment.employee.first_name }} {{ assignment.employee.last_name }}</td>
+                                    <td>{{ assignment.role }}</td>
+                                    <td>{{ assignment.start_date.strftime('%Y-%m-%d') if assignment.start_date else '-' }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if assignment.status == 'active' %}success{% else %}secondary{% endif %}">
+                                            {{ assignment.status.title() }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No staff assigned to this project.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <p>No projects found.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

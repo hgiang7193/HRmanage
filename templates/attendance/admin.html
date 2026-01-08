@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Attendance Administration</h2>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5>Attendance Records</h5>
+                    <a href="{{ url_for('attendance.manual_adjust') }}" class="btn btn-primary">Manual Adjustment</a>
+                </div>
+                <div class="card-body">
+                    {% for date, records in attendance_by_date.items() %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6>{{ date.strftime('%B %d, %Y') }} ({{ date.strftime('%A') }})</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee Code</th>
+                                            <th>Employee Name</th>
+                                            <th>Department</th>
+                                            <th>Check In</th>
+                                            <th>Check Out</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for record in records %}
+                                        <tr>
+                                            <td>{{ record.employee.employee_code }}</td>
+                                            <td>{{ record.employee.first_name }} {{ record.employee.last_name }}</td>
+                                            <td>{{ record.employee.department.name if record.employee.department else '-' }}</td>
+                                            <td>{{ record.check_in.strftime('%H:%M:%S') if record.check_in else '-' }}</td>
+                                            <td>{{ record.check_out.strftime('%H:%M:%S') if record.check_out else '-' }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if record.status == 'on_time' %}success{% elif record.status == 'late' %}warning{% elif record.status == 'absent' %}danger{% elif record.status == 'leave' %}info{% else %}secondary{% endif %}">
+                                                    {{ record.status|title }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('attendance.manual_adjust') }}?employee_id={{ record.employee.id }}&date={{ date.strftime('%Y-%m-%d') }}" 
+                                                   class="btn btn-sm btn-outline-primary">Adjust</a>
+                                            </td>
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="7" class="text-center">No attendance records for this date</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center">
+                        <p>No attendance records found for this period.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

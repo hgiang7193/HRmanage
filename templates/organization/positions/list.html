@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Positions</h2>
+            
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="{{ url_for('organization.add_position') }}" class="btn btn-primary">Add Position</a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for position in positions %}
+                        <tr>
+                            <td>{{ position.id }}</td>
+                            <td>{{ position.name }}</td>
+                            <td>{{ position.description or '' }}</td>
+                            <td>
+                                <span class="badge bg-{% if position.status == 'active' %}success{% else %}secondary{% endif %}">
+                                    {{ position.status.title() }}
+                                </span>
+                            </td>
+                            <td>{{ position.created_at.strftime('%Y-%m-%d') if position.created_at else '' }}</td>
+                            <td>
+                                <a href="{{ url_for('organization.edit_position', id=position.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a href="{{ url_for('organization.delete_position', id=position.id) }}" 
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('Are you sure you want to delete this position?')">Delete</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">No positions found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Attendance Records</h2>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Today's Attendance</h5>
+                </div>
+                <div class="card-body">
+                    {% if today_attendance %}
+                    <p><strong>Date:</strong> {{ today_attendance.date.strftime('%Y-%m-%d') }}</p>
+                    <p><strong>Check In:</strong> {{ today_attendance.check_in.strftime('%H:%M:%S') if today_attendance.check_in else 'Not checked in' }}</p>
+                    <p><strong>Check Out:</strong> {{ today_attendance.check_out.strftime('%H:%M:%S') if today_attendance.check_out else 'Not checked out' }}</p>
+                    <p><strong>Status:</strong> 
+                        <span class="badge bg-{% if today_attendance.status == 'on_time' %}success{% elif today_attendance.status == 'late' %}warning{% elif today_attendance.status == 'absent' %}danger{% elif today_attendance.status == 'leave' %}info{% else %}secondary{% endif %}">
+                            {{ today_attendance.status|title }}
+                        </span>
+                    </p>
+                    {% else %}
+                    <p>No attendance record for today</p>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        {% if not today_attendance or not today_attendance.check_in %}
+                        <form method="POST" action="{{ url_for('attendance.check_in') }}" style="display: inline;">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-sign-in-alt"></i> Check In
+                            </button>
+                        </form>
+                        {% elif today_attendance.check_in and not today_attendance.check_out %}
+                        <form method="POST" action="{{ url_for('attendance.check_out') }}" style="display: inline;">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-sign-out-alt"></i> Check Out
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Monthly Attendance Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <p class="h4 text-success">{{ attendance_stats.on_time }}</p>
+                            <p class="text-muted">On Time</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="h4 text-warning">{{ attendance_stats.late }}</p>
+                            <p class="text-muted">Late</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="h4 text-info">{{ attendance_stats.leave }}</p>
+                            <p class="text-muted">On Leave</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p class="h4 text-danger">{{ attendance_stats.absent }}</p>
+                            <p class="text-muted">Absent</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Monthly Attendance Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Check In</th>
+                                    <th>Check Out</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for attendance in monthly_attendance %}
+                                <tr>
+                                    <td>{{ attendance.date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ attendance.check_in.strftime('%H:%M:%S') if attendance.check_in else '-' }}</td>
+                                    <td>{{ attendance.check_out.strftime('%H:%M:%S') if attendance.check_out else '-' }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if attendance.status == 'on_time' %}success{% elif attendance.status == 'late' %}warning{% elif attendance.status == 'absent' %}danger{% elif attendance.status == 'leave' %}info{% else %}secondary{% endif %}">
+                                            {{ attendance.status|title }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No attendance records for this month</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

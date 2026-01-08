@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h2>Attendance Reports</h2>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Monthly Report</h5>
+                            <p class="card-text">Generate monthly attendance reports by department or date range.</p>
+                            <a href="{{ url_for('reports.attendance_monthly_report') }}" class="btn btn-primary">View Report</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Late Attendance Report</h5>
+                            <p class="card-text">List of employees who were late to work.</p>
+                            <a href="{{ url_for('reports.attendance_late_report') }}" class="btn btn-primary">View Report</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Export Data</h5>
+                            <p class="card-text">Export attendance data to Excel/CSV format.</p>
+                            <a href="{{ url_for('reports.export_attendance') }}" class="btn btn-success">Export</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
